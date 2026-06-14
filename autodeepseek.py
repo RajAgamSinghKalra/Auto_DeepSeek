@@ -126,7 +126,10 @@ class AutoDeepSeek:
         self.tokenizer = None
         self.browser = None
         self.workspace_dir = Path(os.getenv("WORKSPACE_DIR", "./autodeepseek_workspace"))
-        self.default_save_dir = Path.home() / "Desktop"
+        # Keep implicit file writes inside the same sandbox as explicit writes.
+        # In restricted mode the former Desktop default was rejected by
+        # _resolve_path, so a valid write_file action with no path always failed.
+        self.default_save_dir = self.workspace_dir / "outputs"
         self.conversation_history: List[Dict] = []
         self.max_iterations = int(os.getenv("MAX_ITERATIONS", "25"))
         self.execution_timeout = int(os.getenv("EXECUTION_TIMEOUT", "120"))

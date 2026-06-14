@@ -43,7 +43,7 @@ AutoDeepSeek will plan the steps, write files and run code until the task is don
 > **Note**
 > File operations can be restricted to the workspace (default) or unlocked for full system access.
 > Enable unrestricted mode with the environment variable `FULL_ACCESS=true` or pass `--full-access` when launching.
-> When unrestricted and no path is provided, files are saved to your `~/Desktop`.
+> When a file action omits its path, the output is saved under `autodeepseek_workspace/outputs`, including in restricted mode.
 
 ### Optional GUI
 
