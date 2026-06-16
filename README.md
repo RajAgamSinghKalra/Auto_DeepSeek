@@ -72,3 +72,5 @@ This launches a few basic checks of the main features.
   downgrade NumPy with `pip install 'numpy<2.0'`.
 - **Browser initialization failure**: The agent uses Firefox via Selenium.
   Make sure Firefox is installed and working if you want browsing features.
+
+The default output directory is resolved once relative to the configured workspace; each implicit write uses a unique filename. The standalone workspace policy tests run with `python -m unittest test_workspace_paths` without model or browser dependencies.

@@ -17,6 +17,7 @@ import threading
 import platform
 from typing import Dict, List, Any, Optional
 from pathlib import Path
+from workspace_paths import resolve_workspace_path
 import logging
 from datetime import datetime
 
@@ -125,7 +126,7 @@ class AutoDeepSeek:
         self.model = None
         self.tokenizer = None
         self.browser = None
-        self.workspace_dir = Path(os.getenv("WORKSPACE_DIR", "./autodeepseek_workspace"))
+        self.workspace_dir = Path(os.getenv("WORKSPACE_DIR", "./autodeepseek_workspace")).expanduser().resolve()
         # Keep implicit file writes inside the same sandbox as explicit writes.
         # In restricted mode the former Desktop default was rejected by
         # _resolve_path, so a valid write_file action with no path always failed.
@@ -138,7 +139,7 @@ class AutoDeepSeek:
         self._dml_device = None  # set later if using DirectML
 
         # Create workspace
-        self.workspace_dir.mkdir(exist_ok=True)
+        self.workspace_dir.mkdir(parents=True, exist_ok=True)
 
         # Initialize components
         self._load_model()
@@ -329,26 +330,10 @@ class AutoDeepSeek:
         Raises ValueError if the resolved path escapes the workspace while
         full_access is disabled.
         """
-        if filepath is None and allow_none:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            file_path = self.default_save_dir / f"autodeepseek_{timestamp}.txt"
-        elif filepath:
-            file_path = Path(filepath).expanduser()
-        else:
-            raise ValueError("filepath is required")
-
-        if not file_path.is_absolute() and not self.full_access:
-            file_path = (self.workspace_dir / file_path).resolve()
-        elif not file_path.is_absolute():
-            file_path = (Path.cwd() / file_path).resolve()
-
-        if not self.full_access:
-            try:
-                file_path.resolve().relative_to(self.workspace_dir.resolve())
-            except ValueError:
-                raise ValueError(f"Access denied: path '{file_path}' is outside the workspace")
-
-        return file_path
+        return resolve_workspace_path(
+            self.workspace_dir, self.default_save_dir, filepath,
+            full_access=self.full_access, allow_none=allow_none,
+        )
 
     # -- File Operations -------------------------------------------------------
 
